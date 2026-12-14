@@ -16,8 +16,10 @@ const inputs: OrderInputs = {
   buffer: 0.25,
   stopMethod: "ATR × 3",
   riskPercent: 1,
-  slippage: 0.15,
-  fee: 4,
+  entrySlippagePerShare: 0.15,
+  exitSlippagePerShare: 0.15,
+  entryFee: 4,
+  exitFee: 4,
 };
 let app: MockAppServices;
 beforeEach(() => {
@@ -297,8 +299,8 @@ describe("Lifecycle, proposal status, costs and cash/exposure protections", () =
     expect(preview.checks.filter(c => c.status === "BLOCKED")).toEqual([]);
     expect(await app.getProposals()).toEqual([]);
     const saved = await app.saveProposal(inputs);
-    saved.inputs.fee = 100000;
-    expect((await app.getProposals())[0].inputs.fee).toBe(4);
+    saved.inputs.entryFee = 100000;
+    expect((await app.getProposals())[0].inputs.entryFee).toBe(4);
     expect(
       (await app.getCandidates()).find(c => c.ticker === "GOOGL")?.state
     ).toBe("ENTRY_ORDER_PENDING");
@@ -308,7 +310,7 @@ describe("Lifecycle, proposal status, costs and cash/exposure protections", () =
   it("uses actual fill slippage/fees/notes, updates initial lot, cash, state and journal", async () => {
     const before = await app.getPortfolio(),
       p = await app.saveProposal(inputs),
-      price = p.entry + inputs.slippage;
+      price = p.entry + inputs.entrySlippagePerShare;
     await app.recordFill(p.id, price, 4, "Reviewed entry");
     const after = await app.getPortfolio(),
       lot = after.lots.find(l => l.ticker === "GOOGL")!;
@@ -317,7 +319,11 @@ describe("Lifecycle, proposal status, costs and cash/exposure protections", () =
     expect(lot.note).toBe("Reviewed entry");
     expect(lot.entryDate).toBe(DEMO_FILL_SESSION);
     expect(lot.entryDate > DEMO_SESSION).toBe(true);
-    expect(lot.initialRisk).toBeCloseTo(p.shares * (price - p.stop) + 8);
+    expect(lot.initialRisk).toBeCloseTo(
+      p.shares * (price - p.stop + inputs.exitSlippagePerShare) +
+        4 +
+        inputs.exitFee
+    );
     expect(after.cash).toBeCloseTo(before.cash - p.shares * price - 4);
     expect(after.equity).toBeCloseTo(before.equity - 4);
     expect((await app.getProposals())[0].status).toBe("FILLED");

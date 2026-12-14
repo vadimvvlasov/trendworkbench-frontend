@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { services } from "@/services";
 import { refreshDesk } from "@/hooks/refreshDesk";
 import type { Candidate, CandidateState } from "@/services/contracts";
-import { relativeStrength } from "@/domain";
+import { relativeStrength, reviewEvidence } from "@/domain";
 import { useUI } from "@/stores/ui";
 import {
   Badge,
@@ -83,13 +83,12 @@ export default function Screening({
       />
     );
   const all = data.data,
-    filter1 = (c: Candidate) =>
-      c.evidence.filter(e => e.filter === 1).every(e => e.status === "PASS");
+    filter1 = (c: Candidate) => reviewEvidence(c.evidence, 1) === "PASS",
+    filter3 = (c: Candidate) => reviewEvidence(c.evidence, 3);
   const tier1 = all.filter(filter1),
     tier2 = tier1.filter(c => c.alignment === "ALIGNED"),
-    ready = all.filter(c =>
-      ["SETUP_READY", "BREAKOUT_CONFIRMED"].includes(c.state)
-    );
+    filter3Results = all.map(c => ({ ticker: c.ticker, status: filter3(c) })),
+    qualityPass = filter3Results.filter(r => r.status === "PASS").length;
   const visible = all.filter(
     c =>
       (c.ticker + " " + c.name).toLowerCase().includes(search.toLowerCase()) &&
@@ -130,8 +129,8 @@ export default function Screening({
           },
           {
             name: "Filter 3 review",
-            sub: "Tier 2 · quality evidence",
-            count: ready.length,
+            sub: "Manual quality evidence · PASS only",
+            count: qualityPass,
           },
         ].map((f, i) => (
           <div className="screen-stage" key={f.name}>

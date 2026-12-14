@@ -13,6 +13,27 @@ import type {
   WindowMonths,
 } from "../services/contracts";
 
+export type EvidenceReviewStatus =
+  | "PASS"
+  | "FAIL"
+  | "UNKNOWN"
+  | "PARTIAL"
+  | "REVIEW_REQUIRED";
+
+export function reviewEvidence(
+  evidence: readonly { filter: 1 | 2 | 3; status: "PASS" | "FAIL" | "UNKNOWN" }[],
+  filter: 1 | 2 | 3
+): EvidenceReviewStatus {
+  const items = evidence.filter(item => item.filter === filter);
+  if (!items.length) return "REVIEW_REQUIRED";
+  if (items.some(item => item.status === "FAIL")) return "FAIL";
+  const pass = items.filter(item => item.status === "PASS").length;
+  const unknown = items.filter(item => item.status === "UNKNOWN").length;
+  if (unknown && pass) return "PARTIAL";
+  if (unknown) return "UNKNOWN";
+  return pass === items.length ? "PASS" : "REVIEW_REQUIRED";
+}
+
 export const BIAS_LABELS = [
   "Overconfidence",
   "Fear of Regret",
@@ -230,8 +251,10 @@ export function sizePosition(
     inputs.cash,
     inputs.buffer,
     riskPercent,
-    inputs.slippage,
-    inputs.fee,
+    inputs.entrySlippagePerShare,
+    inputs.exitSlippagePerShare,
+    inputs.entryFee,
+    inputs.exitFee,
     candidate.breakoutHigh,
     candidate.atr,
     candidate.donchianLow,
@@ -244,8 +267,10 @@ export function sizePosition(
     inputs.equity <= 0 ||
     inputs.cash < 0 ||
     inputs.buffer <= 0 ||
-    inputs.slippage < 0 ||
-    inputs.fee < 0 ||
+    inputs.entrySlippagePerShare < 0 ||
+    inputs.exitSlippagePerShare < 0 ||
+    inputs.entryFee < 0 ||
+    inputs.exitFee < 0 ||
     riskPercent <= 0 ||
     riskPercent > 2
   )
@@ -263,20 +288,28 @@ export function sizePosition(
   if (stop <= 0 || stopDistance <= 0)
     throw new Error("INVALID_STOP: stop must be positive and below entry.");
   const riskBudget = (inputs.equity * riskPercent) / 100;
-  // One fee at entry and one assumed fee at exit; slippage is absolute dollars/share.
+  // Explicit round-trip stop-out costs; entry cash uses entry costs only.
   const riskShares = Math.max(
     0,
-    Math.floor((riskBudget - 2 * inputs.fee) / (stopDistance + inputs.slippage))
+    Math.floor(
+      (riskBudget - inputs.entryFee - inputs.exitFee) /
+        (stopDistance +
+          inputs.entrySlippagePerShare +
+          inputs.exitSlippagePerShare)
+    )
   );
   const cashShares = Math.max(
     0,
     Math.floor(
-      (Math.min(inputs.cash, inputs.equity) - inputs.fee) /
-        (entry + inputs.slippage)
+      (Math.min(inputs.cash, inputs.equity) - inputs.entryFee) /
+        (entry + inputs.entrySlippagePerShare)
     )
   );
   const shares = Math.min(riskShares, cashShares);
-  const estimatedCosts = shares * inputs.slippage + 2 * inputs.fee;
+  const estimatedCosts =
+    shares * (inputs.entrySlippagePerShare + inputs.exitSlippagePerShare) +
+    inputs.entryFee +
+    inputs.exitFee;
   return {
     entry,
     stop,
@@ -285,7 +318,14 @@ export function sizePosition(
     shares,
     positionValue: shares * entry,
     estimatedCosts,
-    actualRisk: shares ? shares * stopDistance + estimatedCosts : 0,
+    actualRisk: shares
+      ? shares *
+          (stopDistance +
+            inputs.entrySlippagePerShare +
+            inputs.exitSlippagePerShare) +
+        inputs.entryFee +
+        inputs.exitFee
+      : 0,
     bindingConstraint:
       shares === 0
         ? "No executable shares"

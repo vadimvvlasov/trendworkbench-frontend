@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { services } from "@/services";
 import { refreshDesk } from "@/hooks/refreshDesk";
 import type { ChartContext } from "@/services/contracts";
-import { sizePosition } from "@/domain";
 import { useUI } from "@/stores/ui";
 import {
   Panel,
@@ -53,6 +52,28 @@ export default function StockAnalysis({
     queryKey: ["indicators"],
     queryFn: () => services.getIndicators(),
   });
+  const portfolio = useQuery({
+    queryKey: ["portfolio"],
+    queryFn: () => services.getPortfolio(),
+  });
+  const proposal = useQuery({
+    queryKey: ["execution-proposal", ticker, portfolio.data?.equity, portfolio.data?.cash],
+    enabled: Boolean(portfolio.data),
+    queryFn: () =>
+      services.calculateProposal({
+        ticker,
+        equity: portfolio.data!.equity,
+        cash: portfolio.data!.cash,
+        buffer: 0.1,
+        stopMethod: "ATR × 3",
+        riskPercent: 1,
+        entrySlippagePerShare: 0.02,
+        exitSlippagePerShare: 0.02,
+        entryFee: 1,
+        exitFee: 1,
+      }),
+    retry: false,
+  });
   const watch = useMutation({
     mutationFn: () =>
       services.transitionCandidate(ticker, "WATCHLIST", "MANUAL_CHART_REVIEW"),
@@ -81,20 +102,8 @@ export default function StockAnalysis({
     );
   const tf = chartContext.split(" ")[0],
     isExec = chartContext === "Daily Execution";
-  const sizing = sizePosition(
-    {
-      ticker: c.ticker,
-      equity: 250000,
-      cash: 250000,
-      buffer: 0.1,
-      stopMethod: "ATR × 3",
-      riskPercent: 1,
-      slippage: 0.02,
-      fee: 1,
-    },
-    c
-  );
-  const levels = isExec
+  const sizing = proposal.data;
+  const levels = isExec && sizing
     ? [
         { price: sizing.entry, title: "Proposed buy stop", color: "#32735b" },
         { price: sizing.stop, title: "ATR × 3 stop (demo)", color: "#bc7468" },
@@ -230,10 +239,12 @@ export default function StockAnalysis({
                   <i style={{ background: "#859ab8" }} />
                   SMA 50
                 </span>
-                <span>
-                  <i style={{ background: "#7d8a83" }} />
-                  SMA 200
-                </span>
+                {chart.data && chart.data.bars.length >= 200 && (
+                  <span>
+                    <i style={{ background: "#7d8a83" }} />
+                    SMA 200
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -262,7 +273,7 @@ export default function StockAnalysis({
             <span>Seeded sample bars · not live quotes</span>
             <span>Drag to pan · scroll to zoom</span>
           </div>
-          {isExec ? (
+          {isExec && sizing ? (
             <div className="execution-grid">
               <div>
                 <span>Breakout high</span>
@@ -281,6 +292,12 @@ export default function StockAnalysis({
                 <strong>$0.10 · configurable</strong>
               </div>
             </div>
+          ) : isExec ? (
+            <EmptyState
+              title="Execution proposal unavailable"
+              description="The shared AppServices proposal is not configured or could not be calculated. No chart levels are fabricated."
+              onRetry={() => proposal.refetch()}
+            />
           ) : (
             <div className="info-banner borderless">
               <Info size={16} />

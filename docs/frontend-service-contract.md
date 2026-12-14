@@ -100,17 +100,17 @@ BIAS_LABELS // readonly tuple of the 16 source behavioral-bias labels
 
 The proposed Buy Stop is the completed breakout high plus a positive absolute-dollar buffer. The initial stop is entry minus three/four ATR, or the selected Donchian 20 low. A stop must be positive and below entry. Risk defaults to 1% if an omitted runtime value reaches the domain function. Values above the 2% ceiling are rejected.
 
-Slippage is dollars per share, not basis points. The fee input is a flat fee per execution. Sizing reserves that fee at entry and assumes the same fee at exit:
+Slippage is dollars per share, not basis points. `OrderInputs` keeps `entrySlippagePerShare`, `exitSlippagePerShare`, `entryFee`, and `exitFee` explicit. Sizing reserves entry costs for cash and both legs for stop-out risk:
 
 ```text
 risk budget = equity × riskPercent / 100
-risk shares = floor((risk budget − 2 × fee) / (entry − stop + slippage))
-cash shares = floor((min(cash, equity) − fee) / (entry + slippage))
+risk shares = floor((risk budget − entry fee − exit fee) / (entry − stop + entry slippage + exit slippage))
+cash shares = floor((min(cash, equity) − entry fee) / (entry + entry slippage))
 shares = max(0, min(risk shares, cash shares))
 position value = shares × entry
-estimated costs = shares × slippage + 2 × fee
-actual proposed risk = shares × (entry − stop) + estimated costs
-estimated entry debit = shares × (entry + slippage) + fee
+estimated stop-out costs = shares × (entry slippage + exit slippage) + entry fee + exit fee
+actual proposed risk = shares × (entry − stop + entry slippage + exit slippage) + entry fee + exit fee
+estimated entry debit = shares × (entry + entry slippage) + entry fee
 ```
 
 The adapter caps sizing cash to recorded cash minus all pending proposal reservations. It prevents inflated equity inputs from authorizing extra risk. It checks current and proposed gross exposure separately from nominal open risk. Cash equities never use leverage. Total symbol open risk, including independent additions and pending proposals, has a provisional 2% equity ceiling. Manual additions use the 1% default per-lot budget. Sector/group exposure is displayed as context without an invented hard cap. Undefined source daily-risk/allocation values remain informational.

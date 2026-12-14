@@ -77,7 +77,7 @@ const cleanNote = (note: string) => {
   return note.trim();
 };
 const cashCost = (p: Proposal) =>
-  p.shares * (p.entry + p.inputs.slippage) + p.inputs.fee;
+  p.shares * (p.entry + p.inputs.entrySlippagePerShare) + p.inputs.entryFee;
 
 /** Local simulation only. No method submits, routes or calls an external order/data API. */
 export class MockAppServices implements AppServices {
@@ -284,8 +284,9 @@ export class MockAppServices implements AppServices {
       draft.portfolio.equity
     );
     const cost =
-      sizing.shares * (sizing.entry + effectiveInputs.slippage) +
-      effectiveInputs.fee;
+      sizing.shares *
+        (sizing.entry + effectiveInputs.entrySlippagePerShare) +
+      effectiveInputs.entryFee;
     const symbolRisk = draft.portfolio.lots
       .filter(l => l.ticker === candidate.ticker)
       .reduce((sum, l) => sum + Math.max(0, l.entry - l.stop) * l.shares, 0);
@@ -570,7 +571,13 @@ export class MockAppServices implements AppServices {
           "Use independent additions rather than a duplicate initial fill."
         );
       const debit = p.shares * price + fees,
-        risk = p.shares * (price - p.stop) + fees + p.inputs.fee;
+        risk =
+          p.shares *
+            (price -
+              p.stop +
+              p.inputs.exitSlippagePerShare) +
+          fees +
+          p.inputs.exitFee;
       if (!p.shares || risk > p.riskBudget + 0.000001)
         failure(
           "FILL_RISK_CAP",

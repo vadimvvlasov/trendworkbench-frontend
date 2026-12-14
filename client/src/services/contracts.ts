@@ -128,8 +128,10 @@ export interface OrderInputs {
   buffer: number;
   stopMethod: StopMethod;
   riskPercent: number;
-  slippage: number;
-  fee: number;
+  entrySlippagePerShare: number;
+  exitSlippagePerShare: number;
+  entryFee: number;
+  exitFee: number;
   cash: number;
 }
 export interface Proposal {

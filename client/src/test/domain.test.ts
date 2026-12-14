@@ -9,6 +9,7 @@ import {
   marketRegime,
   rankSectors,
   relativeStrength,
+  reviewEvidence,
   sizePosition,
 } from "../domain";
 import type { Observation, OrderInputs, Regime } from "../services/contracts";
@@ -28,8 +29,10 @@ const base: OrderInputs = {
   buffer: 0.25,
   stopMethod: "ATR × 3",
   riskPercent: 1,
-  slippage: 0.15,
-  fee: 4,
+  entrySlippagePerShare: 0.15,
+  exitSlippagePerShare: 0.15,
+  entryFee: 4,
+  exitFee: 4,
 };
 const pair = (daily: Observation["slope"], weekly: Observation["slope"]) =>
   seedMarket().observations.map(o => ({
@@ -121,6 +124,16 @@ describe("Identical-window contextual relative strength and source sectors", () 
 });
 
 describe("Sizing absolute buffer, alternatives, cash and cost constraints", () => {
+  it.each([
+    [[], "REVIEW_REQUIRED"],
+    [[{ filter: 3, status: "UNKNOWN" }], "UNKNOWN"],
+    [[{ filter: 3, status: "FAIL" }], "FAIL"],
+    [[{ filter: 3, status: "PASS" }, { filter: 3, status: "UNKNOWN" }], "PARTIAL"],
+    [[{ filter: 3, status: "PASS" }], "PASS"],
+  ] as const)("classifies evidence as %s", (evidence, expected) => {
+    expect(reviewEvidence(evidence, 3)).toBe(expected);
+  });
+
   it("uses breakout high + absolute buffer, ATR × 3 and 1% risk", () => {
     const result = sizePosition(base, candidate);
     expect(result.entry).toBeCloseTo(candidate.breakoutHigh + 0.25);
@@ -149,17 +162,20 @@ describe("Sizing absolute buffer, alternatives, cash and cost constraints", () =
   });
   it("includes absolute-dollar slippage and assumed round-trip fees", () => {
     const withCosts = sizePosition(base, candidate),
-      noCosts = sizePosition({ ...base, slippage: 0, fee: 0 }, candidate);
+      noCosts = sizePosition({ ...base, entrySlippagePerShare: 0, exitSlippagePerShare: 0, entryFee: 0, exitFee: 0 }, candidate);
     expect(withCosts.shares).toBeLessThanOrEqual(noCosts.shares);
     expect(withCosts.estimatedCosts).toBeCloseTo(
-      withCosts.shares * base.slippage + 2 * base.fee
+      withCosts.shares *
+        (base.entrySlippagePerShare + base.exitSlippagePerShare) +
+        base.entryFee +
+        base.exitFee
     );
   });
   it("caps cash including entry slippage and fees without leverage", () => {
     const input = { ...base, cash: 1000 };
     const result = sizePosition(input, candidate);
     expect(
-      result.shares * (result.entry + input.slippage) + input.fee
+      result.shares * (result.entry + input.entrySlippagePerShare) + input.entryFee
     ).toBeLessThanOrEqual(1000);
     expect(result.bindingConstraint).toContain("cash");
     expect(sizePosition({ ...base, cash: 0 }, candidate).shares).toBe(0);
@@ -174,8 +190,8 @@ describe("Sizing absolute buffer, alternatives, cash and cost constraints", () =
       { riskPercent: -1 },
       { equity: 0 },
       { buffer: 0 },
-      { fee: -1 },
-      { slippage: Number.NaN },
+      { entryFee: -1 },
+      { entrySlippagePerShare: Number.NaN },
       { ticker: "MSFT" },
     ])
       expect(() => sizePosition({ ...base, ...change }, candidate)).toThrow();

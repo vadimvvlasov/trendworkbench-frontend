@@ -90,8 +90,10 @@ const inputs = z
     buffer: positive,
     stopMethod,
     riskPercent: positive.max(2),
-    slippage: nonnegative,
-    fee: nonnegative,
+    entrySlippagePerShare: nonnegative,
+    exitSlippagePerShare: nonnegative,
+    entryFee: nonnegative,
+    exitFee: nonnegative,
     cash: nonnegative,
   })
   .strict();

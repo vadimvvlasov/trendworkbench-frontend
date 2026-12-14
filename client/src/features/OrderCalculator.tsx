@@ -38,8 +38,10 @@ export default function OrderCalculator({
     buffer: 0.1,
     stopMethod: "ATR × 3",
     riskPercent: 1,
-    slippage: 0.02,
-    fee: 1,
+    entrySlippagePerShare: 0.02,
+    exitSlippagePerShare: 0.02,
+    entryFee: 1,
+    exitFee: 1,
     cash: 50000,
   });
   const [copied, setCopied] = useState(false);
@@ -193,25 +195,51 @@ export default function OrderCalculator({
               <small>Alternatives, not one canonical stop formula.</small>
             </label>
             <label className="field">
-              Slippage / share ($)
+              Entry slippage / share ($)
               <input
-                aria-label="Slippage"
+                aria-label="Entry slippage"
                 type="number"
                 min="0"
                 step=".01"
-                value={inputs.slippage}
-                onChange={e => set("slippage", Number(e.target.value))}
+                value={inputs.entrySlippagePerShare}
+                onChange={e =>
+                  set("entrySlippagePerShare", Number(e.target.value))
+                }
               />
             </label>
             <label className="field">
-              Fees / side ($)
+              Exit slippage / share ($)
               <input
-                aria-label="Fees"
+                aria-label="Exit slippage"
                 type="number"
                 min="0"
                 step=".25"
-                value={inputs.fee}
-                onChange={e => set("fee", Number(e.target.value))}
+                value={inputs.exitSlippagePerShare}
+                onChange={e =>
+                  set("exitSlippagePerShare", Number(e.target.value))
+                }
+              />
+            </label>
+            <label className="field">
+              Entry fee ($)
+              <input
+                aria-label="Entry fee"
+                type="number"
+                min="0"
+                step=".25"
+                value={inputs.entryFee}
+                onChange={e => set("entryFee", Number(e.target.value))}
+              />
+            </label>
+            <label className="field">
+              Exit fee ($)
+              <input
+                aria-label="Exit fee"
+                type="number"
+                min="0"
+                step=".25"
+                value={inputs.exitFee}
+                onChange={e => set("exitFee", Number(e.target.value))}
               />
             </label>
           </div>
@@ -290,7 +318,7 @@ export default function OrderCalculator({
                     <div>
                       <strong>Binding constraint: {p.bindingConstraint}</strong>
                       <p>
-                        Estimated round-trip costs: {money(p.estimatedCosts)}
+                        Estimated stop-out costs: {money(p.estimatedCosts)}
                       </p>
                     </div>
                   </div>
