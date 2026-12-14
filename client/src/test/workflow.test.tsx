@@ -14,6 +14,7 @@ import App from "@/App";
 import { services } from "@/services";
 import { useUI } from "@/stores/ui";
 import type { ChartData } from "@/services/contracts";
+import { BRAND } from "@/brand";
 
 // jsdom has no canvas layout. Replace only the external canvas renderer; chart
 // contexts and OHLCV requests still flow through the real AppServices adapter.
@@ -64,6 +65,15 @@ const mount = () =>
   );
 const nav = (name: string) =>
   within(screen.getByRole("navigation")).getByRole("button", { name });
+
+it("uses the TrendWorkbench brand in the shell and document title", async () => {
+  mount();
+  expect(
+    screen.getByRole("button", { name: `${BRAND.name} home` })
+  ).toBeVisible();
+  expect(screen.getByText("TREND", { selector: "strong" })).toBeVisible();
+  expect(document.title).toBe(`${BRAND.name} — ${BRAND.tagline}`);
+});
 
 it("rendered end-to-end smoke: overview → matrix → sector leader → screening → four charts → risk → discipline → mock fill → portfolio → diagnostics", async () => {
   const user = userEvent.setup();

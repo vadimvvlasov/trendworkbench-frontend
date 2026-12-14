@@ -138,7 +138,7 @@ textarea {
   flex-shrink: 0;
   height: 45px;
 }
-.phoenix-mark {
+.brand-mark {
   width: 39px;
   height: 39px;
 }
@@ -2295,7 +2295,7 @@ h1 {
   gap: 10px;
   margin-top: 24px;
 }
-.about-workspace > .phoenix-mark {
+.about-workspace > .brand-mark {
   width: 55px;
   height: 55px;
   margin-bottom: 20px;
@@ -2394,7 +2394,7 @@ h1 {
 .rail-collapsed .sidebar-footer {
   justify-content: center;
 }
-.rail-collapsed .brand .phoenix-mark {
+.rail-collapsed .brand .brand-mark {
   width: 38px;
   height: 38px;
 }

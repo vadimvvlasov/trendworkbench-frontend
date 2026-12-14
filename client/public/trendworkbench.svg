@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">TrendWorkbench</title>
+  <desc id="desc">A geometric T and upward trend monogram</desc>
+  <rect width="64" height="64" rx="16" fill="#235642"/>
+  <path fill="#fff" d="M13 15h38v7H35v29h-7V22H13z"/>
+  <path fill="#fff" opacity=".72" d="M12 45l11-11 8 6 13-19 7 5-17 25-11-8-6 7z"/>
+</svg>

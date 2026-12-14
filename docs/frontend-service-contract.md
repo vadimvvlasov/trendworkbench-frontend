@@ -1,4 +1,4 @@
-# Phoenix frontend service contract
+# TrendWorkbench frontend service contract
 
 `client/src/services/contracts.ts` is the fixed DTO and `AppServices` boundary. The frontend imports the `services` singleton from `@/services`. It uses `MockAppServices` exclusively. The `services/http` directory reserves the future HTTP boundary and makes no network calls.
 
@@ -17,7 +17,7 @@ const delayed = new MockAppServices({ persist: false, latencyMs: 150 });
 
 All getters return deep clones. Mutations use a cloned draft and commit only after all checks pass. Concurrent duplicate proposal saves cannot create two reservations for one symbol. Errors are `MockServiceError` instances with a stable `code` and an explanatory message.
 
-The adapter is the only code that accesses browser storage. It uses `phoenix-trading-desk:mock:v1`. Loading validates the full shape with Zod, finite numeric values, known ticker/bias sets, unique IDs and key financial invariants. Immutable seeded candidate quotes and evidence are restored from the authoritative seed. Local storage cannot promote unknown proprietary evidence to PASS. Malformed JSON, incompatible schemas, quota failures and denied storage fall back safely to the in-memory demo. Tests can inject an isolated storage implementation. Reset removes the stored snapshot and recreates the exact deterministic initial state.
+The adapter is the only code that accesses browser storage. It retains the existing `phoenix-trading-desk:mock:v1` key for compatibility with previously saved demo sessions. Loading validates the full shape with Zod, finite numeric values, known ticker/bias sets, unique IDs and key financial invariants. Immutable seeded candidate quotes and evidence are restored from the authoritative seed. Local storage cannot promote unknown proprietary evidence to PASS. Malformed JSON, incompatible schemas, quota failures and denied storage fall back safely to the in-memory demo. Tests can inject an isolated storage implementation. Reset removes the stored snapshot and recreates the exact deterministic initial state.
 
 ## Synthetic snapshot
 

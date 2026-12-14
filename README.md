@@ -1,6 +1,6 @@
-# Phoenix Trading Desk
+# TrendWorkbench
 
-A private-style, end-of-day **frontend prototype** for the Phoenix long-only methodology. Built with React, TypeScript, Vite, Tailwind, TanStack Query, Zustand and TradingView Lightweight Charts. All quotes, charts, account values, diagnostics and research results are **deterministic synthetic DEMO DATA**. This is not a live trading application or investment advice.
+Systematic trend research and portfolio management in a private-style, end-of-day **frontend prototype**. TrendWorkbench supports the Phoenix long-only methodology while keeping the evidence, decisions and synthetic data boundaries explicit. Built with React, TypeScript, Vite, Tailwind, TanStack Query, Zustand and TradingView Lightweight Charts. All quotes, charts, account values, diagnostics and research results are **deterministic synthetic DEMO DATA**. This is not a live trading application or investment advice.
 
 ## Run locally
 

@@ -1,6 +1,6 @@
-# Lovable Prompt — Phoenix Trading Desk (v2.1)
+# Lovable Prompt — TrendWorkbench (v2.1)
 
-Create **Phoenix Trading Desk** — a private investment decision-support application for 1–3 users, based on the Sublime Trading / Phoenix long-only trend-following methodology.
+Create **TrendWorkbench** — a private investment decision-support application for 1–3 users, based on the Sublime Trading / Phoenix long-only trend-following methodology.
 
 Build the **frontend prototype first**. Do not paste or attempt to implement the full backend specification. Implement the product scope, navigation, data views, and interactions below. Keep all backend-like calls behind one typed services layer so a FastAPI backend can be connected later without rewriting UI components.
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -34,6 +34,7 @@ import { services } from "@/services";
 import type { DemoCondition } from "@/services/contracts";
 import { useUI } from "@/stores/ui";
 import { Modal, Button, Badge, Loading } from "@/components/desk";
+import { BRAND } from "@/brand";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Overview from "@/features/Overview";
 import NotFound from "@/pages/NotFound";
@@ -89,17 +90,19 @@ const groups = [
   },
 ];
 const allPages = groups.flatMap(g => g.items);
-function PhoenixMark() {
+function TrendMark() {
   return (
-    <svg viewBox="0 0 40 40" className="phoenix-mark" aria-hidden="true">
+    <svg viewBox="0 0 40 40" className="brand-mark" aria-hidden="true">
       <rect width="40" height="40" rx="10" fill="#235642" />
-      <path fill="white" d="M8 12l12 7 12-7-7 13-5 5-5-5z" />
-      <path fill="white" opacity=".65" d="M8 20l12 6 12-6-7 9-5 4-5-4z" />
-      <path fill="white" d="M17 10l3-5 3 5-3 6z" />
+      <path fill="white" d="M8 10h24v4H21v19h-4V14H8z" />
+      <path fill="white" opacity=".72" d="M8 28l7-7 5 4 8-11 4 3-10 14-6-4-5 5z" />
     </svg>
   );
 }
 export default function App() {
+  useEffect(() => {
+    document.title = `${BRAND.name} — ${BRAND.tagline}`;
+  }, []);
   const [location, setLocation] = useLocation();
   const page =
     location === "/" ? "overview" : location.replace(/^\//, "").split("/")[0];
@@ -185,12 +188,12 @@ export default function App() {
           <button
             className="brand"
             onClick={() => navigate("overview")}
-            aria-label="Phoenix Trading Desk home"
+            aria-label={`${BRAND.name} home`}
           >
-            <PhoenixMark />
+            <TrendMark />
             <div>
-              <strong>PHOENIX</strong>
-              <span>TRADING DESK</span>
+              <strong>TREND</strong>
+              <span>WORKBENCH</span>
             </div>
           </button>
           <div className="workspace-label">
@@ -225,7 +228,7 @@ export default function App() {
           </nav>
           <div className="sidebar-bottom">
             <div className="desk-mantra">
-              <span className="eyebrow">THE PHOENIX APPROACH</span>
+              <span className="eyebrow">THE WORKBENCH APPROACH</span>
               <strong>
                 Trade the process.
                 <br />
@@ -416,7 +419,7 @@ export default function App() {
             <Suspense fallback={<Loading />}>{renderPage()}</Suspense>
             <footer className="content-footer">
               <span>
-                PHOENIX TRADING DESK <i /> Clarity. Control. Consistency.
+                {BRAND.name} <i /> {BRAND.tagline}
               </span>
               <span>Demo data only · No automated trading</span>
             </footer>
@@ -424,12 +427,12 @@ export default function App() {
         </div>
         {help && (
           <Modal
-            title="Your private Phoenix workspace"
+            title={`Your private ${BRAND.name} workspace`}
             description="A frontend decision-support prototype, built for patient long-only review."
             onClose={() => setHelp(false)}
           >
             <div className="about-workspace">
-              <PhoenixMark />
+              <TrendMark />
               <h3>Clarity. Control. Consistency.</h3>
               <p>
                 Start with the S&P 500 barometer, review sector leadership and
