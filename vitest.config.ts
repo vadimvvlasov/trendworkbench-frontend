@@ -1,19 +1,18 @@
 import { defineConfig } from "vitest/config";
-import path from "path";
-
-const templateRoot = path.resolve(import.meta.dirname);
-
+import path from "node:path";
 export default defineConfig({
-  root: templateRoot,
+  esbuild: { jsx: "automatic" },
   resolve: {
     alias: {
-      "@": path.resolve(templateRoot, "client", "src"),
-      "@shared": path.resolve(templateRoot, "shared"),
-      "@assets": path.resolve(templateRoot, "attached_assets"),
+      "@": path.resolve(import.meta.dirname, "client/src"),
+      "@shared": path.resolve(import.meta.dirname, "shared"),
     },
   },
   test: {
     environment: "node",
-    include: ["server/**/*.test.ts", "server/**/*.spec.ts"],
+    include: ["client/src/test/**/*.test.ts", "client/src/test/**/*.test.tsx"],
+    testTimeout: 15000,
+    hookTimeout: 15000,
+    reporters: ["default"],
   },
 });

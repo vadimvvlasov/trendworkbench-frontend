@@ -1,0 +1,15 @@
+{
+  "routes": [
+    { "path": "/", "title": "Market overview" },
+    { "path": "/sectors", "title": "Sector analysis & relative strength" },
+    { "path": "/screening", "title": "Screening funnel" },
+    { "path": "/analysis", "title": "Stock analysis" },
+    { "path": "/orders", "title": "Order & risk calculator" },
+    { "path": "/discipline", "title": "Decision discipline" },
+    { "path": "/portfolio", "title": "Portfolio & trade journal" },
+    { "path": "/diagnostics", "title": "Trade diagnostics" },
+    { "path": "/research", "title": "Research lab" },
+    { "path": "/data", "title": "Data & system status" },
+    { "path": "/methodology", "title": "Methodology decisions" }
+  ]
+}
